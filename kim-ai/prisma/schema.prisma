@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Conversation {
+  id        String    @id @default(uuid())
+  title     String    @default("Percakapan baru")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           Role
+  content        String       @db.Text
+  // Which knowledge chunks were retrieved from ChromaDB to ground this answer
+  sourceChunks   Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  title      String
+  sourceType String   @default("upload") // upload | url | manual
+  chunkCount Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ASSISTANT
+  SYSTEM
+}
